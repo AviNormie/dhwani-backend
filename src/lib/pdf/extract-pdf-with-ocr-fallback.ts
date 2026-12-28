@@ -1,3 +1,4 @@
+import { isGoogleCloudEnabled } from "@/lib/gcp/credentials";
 import { extractPdfTextRaw } from "@/lib/pdf/extract-text";
 import { extractTextFromPdfViaVisionGcs } from "@/lib/vision/ocr-pdf-gcs";
 
@@ -21,6 +22,12 @@ export async function extractPdfTextWithOcrFallback(
   if (direct.length > 0) {
     console.info("[pdf/extract] Using direct PDF text (no OCR)");
     return { text: direct, usedOcr: false };
+  }
+
+  if (!isGoogleCloudEnabled()) {
+    throw new Error(
+      "No text found in this PDF. It looks like a scan, and scanned PDFs are not supported right now."
+    );
   }
 
   console.info("[pdf/extract] No direct text found, starting OCR");

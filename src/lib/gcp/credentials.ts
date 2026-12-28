@@ -10,7 +10,15 @@ export interface GcpClientAuthOptions {
   projectId?: string;
 }
 
+/** Voice, translation, scanned-PDF OCR and audio storage are all off unless this is "true". */
+export function isGoogleCloudEnabled(): boolean {
+  return process.env.GOOGLE_CLOUD_ENABLED === "true";
+}
+
 export function getGcpClientOptions(): GcpClientAuthOptions {
+  if (!isGoogleCloudEnabled()) {
+    throw new Error("This online feature is turned off. Please update the app.");
+  }
   const client_email = process.env.GCP_CLIENT_EMAIL;
   const private_key = process.env.GCP_PRIVATE_KEY?.replace(/\\n/g, "\n");
   const credentialsPath = process.env.GOOGLE_APPLICATION_CREDENTIALS;

@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { MAX_PDF_SIZE_BYTES } from "@/lib/pdf/extract-text";
 import { extractPdfTextWithOcrFallback } from "@/lib/pdf/extract-pdf-with-ocr-fallback";
 import { chunkText, DEFAULT_MAX_CHUNK_BYTES } from "@/lib/pdf/chunk-text";
+import { detectTtsLanguage } from "@/lib/tts/detect-language";
 import { PdfOcrError } from "@/lib/vision/pdf-ocr-error";
 import { badRequest, payloadTooLarge, internalError } from "@/utils/errors";
 
@@ -70,6 +71,7 @@ export async function POST(request: NextRequest) {
       chunks,
       chunkSize: DEFAULT_MAX_CHUNK_BYTES,
       usedOcr,
+      detectedLanguage: detectTtsLanguage(text).languageCode,
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
