@@ -17,6 +17,10 @@ const TRANSLATE_TARGET: Record<string, string> = {
   "or-IN": "or",
 };
 
+export function isSupportedLanguage(languageCode: string): boolean {
+  return Object.hasOwn(TRANSLATE_TARGET, languageCode);
+}
+
 let authClient: GoogleAuth | null = null;
 
 function getAuth(): GoogleAuth {

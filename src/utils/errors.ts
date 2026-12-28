@@ -6,6 +6,7 @@ export type ErrorCode =
   | "PDF_EXTRACT_FAILED"
   | "OCR_FAILED"
   | "TTS_FAILED"
+  | "TRANSLATE_FAILED"
   | "STORAGE_FAILED"
   | "INTERNAL";
 
