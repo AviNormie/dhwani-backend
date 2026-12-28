@@ -1,5 +1,6 @@
 import { GoogleAuth } from "google-auth-library";
 import { getGcpClientOptions } from "@/lib/gcp/credentials";
+import { detectTtsLanguage } from "./detect-language";
 
 /** Map Google TTS locale codes → Cloud Translation target language codes. */
 const TRANSLATE_TARGET: Record<string, string> = {
@@ -85,6 +86,11 @@ export async function translateToLanguage(
   return translated;
 }
 
+/**
+ * Translates only the chunks that are not already in the target language (translation is billed per character).
+ * ponytail: detection is script-based, so any Latin-script text counts as English and any
+ * non-Marathi Devanagari as Hindi. Use Cloud Translation's detectLanguage if other languages matter.
+ */
 export async function translateChunksToLanguage(
   chunks: string[],
   languageCode: string
@@ -93,7 +99,11 @@ export async function translateChunksToLanguage(
   for (const chunk of chunks) {
     const trimmed = chunk.trim();
     if (!trimmed) continue;
-    out.push(await translateToLanguage(trimmed, languageCode));
+    out.push(
+      detectTtsLanguage(trimmed).languageCode === languageCode
+        ? trimmed
+        : await translateToLanguage(trimmed, languageCode)
+    );
   }
   return out;
 }
