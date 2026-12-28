@@ -9,8 +9,9 @@ export const MAX_PDF_SIZE_BYTES = 10 * 1024 * 1024; // 10MB
 export async function extractPdfTextRaw(buffer: Buffer): Promise<string> {
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const pdf = require("pdf-parse") as (buf: Buffer) => Promise<{ text: string }>;
-    const data = await pdf(buffer);
+    const pdf = require("pdf-parse") as (buf: Uint8Array) => Promise<{ text: string }>;
+    // Not a Buffer: pdf.js copies it into Node's shared pool, then reads from the wrong offset.
+    const data = await pdf(new Uint8Array(buffer));
     return (data?.text ?? "").trim();
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
